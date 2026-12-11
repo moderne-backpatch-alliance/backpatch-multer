@@ -9,6 +9,7 @@ var express = require('express')
 var FormData = require('form-data')
 var concat = require('concat-stream')
 var onFinished = require('on-finished')
+var http = require('http')
 
 var port = 34279
 
@@ -147,5 +148,52 @@ describe('Express Integration', function () {
 
       done()
     })
+  })
+
+  // busboy 0.2 never raises the two errors on this body, so the request hangs instead of erroring
+  it.skip('should not crash on malformed request that causes two errors to be emitted by busboy', function (done) {
+    var upload = multer()
+
+    app.post('/upload2', upload.single('file'), function (req, res) {
+      res.status(500).end('Request should not be processed')
+    })
+
+    app.use(function (err, req, res, next) {
+      assert.strictEqual(err.message, 'Malformed part header')
+      res.status(200).end('Correct error')
+    })
+
+    var boundary = 'AaB03x'
+    // this payload causes two errors to be emitted by busboy: `Malformed part header` and `Unexpected end of form`
+    var body = [
+      '--' + boundary,
+      'Content-Disposition: form-data; name="file"; filename="test.txt"',
+      'Content-Type: text/plain',
+      '',
+      '--' + boundary + '--',
+      ''
+    ].join('\r\n')
+    var options = {
+      hostname: 'localhost',
+      port: port,
+      path: '/upload2',
+      method: 'POST',
+      headers: {
+        'content-type': 'multipart/form-data; boundary=' + boundary,
+        'content-length': body.length
+      }
+    }
+
+    var req = http.request(options, function (res) {
+      assert.strictEqual(res.statusCode, 200)
+      done()
+    })
+
+    req.on('error', function (err) {
+      done(err)
+    })
+
+    req.write(body)
+    req.end()
   })
 })
