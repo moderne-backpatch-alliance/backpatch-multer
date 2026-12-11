@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.4.5-backpatch-00008
+release: 1.4.5-backpatch-00009
 baseline: v1.4.4+backpatch.baseline
 fixes:
   - cve: CVE-2025-47935
@@ -66,12 +66,20 @@ fixes:
     basis: adapted
     artifacts:
       - multer
-    note: "New in this release; upstream's fix in 2.3.0, adapted to 1.4.4. It closes the advisory: multer vulnerable to Denial of Service via oversized array index in field names."
+    note: "Carried from 1.4.5-backpatch-00008; upstream's fix in 2.3.0, adapted to 1.4.4. It closes the advisory: multer vulnerable to Denial of Service via oversized array index in field names."
+  - cve: CVE-2025-47944
+    upstream_fix_url: https://github.com/expressjs/multer/commit/2c8505f207d923dd8de13a9f93a4563e59933665
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-47944
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-multer/compare/fb6db2e33c33~1...663f421524a9
+    basis: adapted
+    artifacts:
+      - multer
+    note: "Claimed in this release; the fix itself has shipped since 1.4.5-backpatch-00002. Upstream's fix in 2.0.0 (2c8505f: busboy's listeners are removed on the next turn, with setImmediate, instead of at once when an upload fails, so a second busboy error on the same request no longer goes unhandled and crashes the process), adapted to 1.4.4, came into 1.4.5-backpatch-00002 as part of commit 1157ff3, the CVE-2025-47935 prerequisite for CVE-2026-2359, without a row for this CVE. This release adds upstream's test for it and ends the changeset with an empty correction commit."
 tests:
-  commit: aede7cf35afc05359c29c0caa4528a8230cf90c7
+  commit: 663f421524a93a79567c08d3f45f141b521242dc
   command: npm pack --ignore-scripts; the package placed in a consumer beside npmjs 1.4.4's resolved dependencies, then every test/*.js of the tested commit under mocha 3 (the tag's devDependencies, resolved by the verify run, no lockfile at the tag), each test recorded into the JUnit report
   runtime: Node.js v22.23.2, npm 10.9.8, mocha 3.5.3, macOS 27.2 arm64
-  report: multer-1.4.5-backpatch-00008-tests.zip
-  report_sha256: 0d8477085ec750728646acac450cbcb1778887104e5e1d34e269e4ecf8e1790d
+  report: multer-1.4.5-backpatch-00009-tests.zip
+  report_sha256: 02f28f46200319bd8d8b958bf6a7a29a0b19fcf78595cf268e431c91323d9375
   result: pass
-  note: "upstream's mocha tests (test/*.js) against the packed package at the tested commit: 82 tests, 82 passed, 0 failed, 0 skipped. The CVE tests (test/array-index-limit.js), with this release's production lines reverted at the tested commit: 9 tests, 5 passed, 4 failed, 0 skipped, test files exiting non-zero: test/*.js; with them: 9 tests, 9 passed, 0 failed, 0 skipped. Built with npm pack (plain JS, no build step) in a directory named multer, 6 of npmjs's 11 files for 1.4.4 are identical; the rest are README.md, lib/make-middleware.js, lib/multer-error.js, lib/remove-uploaded-files.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's mocha tests (test/*.js) against the packed package at the tested commit: 83 tests, 82 passed, 0 failed, 1 skipped. The CVE tests (test/express-integration.js) at the tested commit: 1 tests, 0 passed, 0 failed, 1 skipped; no fail-before, this release changes no production line. Built with npm pack (plain JS, no build step) in a directory named multer, 6 of npmjs's 11 files for 1.4.4 are identical; the rest are README.md, lib/make-middleware.js, lib/multer-error.js, lib/remove-uploaded-files.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build. No fail-before: this release changes no production line (the fix sits below it, in 1.4.5-backpatch-00002), so nothing can be reverted; the CVE test passes at the tested commit. Per ask 109 the counter goes to review for this."
