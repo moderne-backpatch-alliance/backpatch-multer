@@ -1,6 +1,6 @@
 schema: osera-patch-evidence/0.1.0
 producer: moderne
-release: 1.4.5-backpatch-00010
+release: 1.4.5-backpatch-00011
 baseline: v1.4.4+backpatch.baseline
 fixes:
   - cve: CVE-2025-47935
@@ -82,12 +82,20 @@ fixes:
     basis: backport
     artifacts:
       - multer
-    note: "New in this release; upstream's fix in 2.0.1. It closes the advisory: Multer vulnerable to Denial of Service via unhandled exception."
+    note: "Carried from 1.4.5-backpatch-00010; upstream's fix in 2.0.1. It closes the advisory: Multer vulnerable to Denial of Service via unhandled exception."
+  - cve: CVE-2025-7338
+    upstream_fix_url: https://github.com/expressjs/multer/commit/adfeaf669f0e7fe953eab191a762164a452d143b
+    advisory_url: https://nvd.nist.gov/vuln/detail/CVE-2025-7338
+    patch_commit_url: https://github.com/moderne-backpatch-alliance/backpatch-multer/commit/801b3667d211
+    basis: adapted
+    artifacts:
+      - multer
+    note: "New in this release; upstream's fix in 2.0.2, adapted to 1.4.4. It closes the advisory: Multer vulnerable to Denial of Service via unhandled exception from malformed request."
 tests:
-  commit: 0cfe7081a847d75016ca58529ef09b8a9179f8d0
+  commit: 801b3667d211545e90258dd02e61d24dfa8cdc4d
   command: npm pack --ignore-scripts; the package placed in a consumer beside npmjs 1.4.4's resolved dependencies, then every test/*.js of the tested commit under mocha 3 (the tag's devDependencies, resolved by the verify run, no lockfile at the tag), each test recorded into the JUnit report
   runtime: Node.js v22.23.2, npm 10.9.8, mocha 3.5.3, macOS 27.2 arm64
-  report: multer-1.4.5-backpatch-00010-tests.zip
-  report_sha256: ecb8225dce9e71b57c78b40afb2600166b086be8974768eafa0d7c6b56b41a06
+  report: multer-1.4.5-backpatch-00011-tests.zip
+  report_sha256: d40671153b09a297c329289a02c4fa8946977cb29d62d944d2ec03977edbc88f
   result: pass
-  note: "upstream's mocha tests (test/*.js) against the packed package at the tested commit: 84 tests, 83 passed, 0 failed, 1 skipped. The CVE tests (test/error-handling.js), with this release's production lines reverted at the tested commit: 2 tests, 1 passed, 1 failed, 0 skipped, test files exiting non-zero: test/*.js; with them: 2 tests, 2 passed, 0 failed, 0 skipped. Built with npm pack (plain JS, no build step) in a directory named multer, 6 of npmjs's 11 files for 1.4.4 are identical; the rest are README.md, lib/make-middleware.js, lib/multer-error.js, lib/remove-uploaded-files.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
+  note: "upstream's mocha tests (test/*.js) against the packed package at the tested commit: 85 tests, 84 passed, 0 failed, 1 skipped. The CVE tests (test/express-integration.js), with this release's production lines reverted at the tested commit: 2 tests, 1 passed, 1 failed, 0 skipped, test files exiting non-zero: test/*.js; with them: 1 tests, 1 passed, 0 failed, 0 skipped. Built with npm pack (plain JS, no build step) in a directory named multer, 6 of npmjs's 11 files for 1.4.4 are identical; the rest are README.md, lib/make-middleware.js, lib/multer-error.js, lib/remove-uploaded-files.js, package.json. The archive's file-origins.yaml maps each packaged file to the commit, or names its inputs and build."
